@@ -1,0 +1,371 @@
+{
+  "type": "habit-os-plan",
+  "version": 1,
+  "habits": [
+    {
+      "name": "Musculação",
+      "icon": "🏋️",
+      "category": "Treino",
+      "frequency": "days",
+      "days": [
+        1,
+        2,
+        4,
+        5
+      ],
+      "xp": 15,
+      "note": "Segunda Upper A; terça Lower A; quinta Upper B; sexta Lower B. Encerrar a sessão aos 40 minutos."
+    },
+    {
+      "name": "Cardio",
+      "icon": "🏃",
+      "category": "Treino",
+      "frequency": "days",
+      "days": [
+        0,
+        3,
+        6
+      ],
+      "xp": 15,
+      "note": "Quarta, sábado e domingo. Progredir gradualmente até 40 + 55 + 55 min (150 min/semana); intensidade moderada/conversável."
+    },
+    {
+      "name": "Registrar alimentação",
+      "icon": "🍽️",
+      "category": "Nutrição",
+      "frequency": "daily",
+      "days": [],
+      "xp": 10,
+      "note": "Ponto de partida 2.400 kcal/dia. Contabilizar óleo e bebidas. Almoço no refeitório da Cutrale; jantar levado de casa."
+    },
+    {
+      "name": "Acompanhar peso",
+      "icon": "⚖️",
+      "category": "Saúde",
+      "frequency": "days",
+      "days": [
+        1,
+        3,
+        5,
+        0
+      ],
+      "xp": 5,
+      "note": "Pesar de manhã em condições parecidas e comparar médias semanais, não números isolados."
+    },
+    {
+      "name": "Preparar jantar e marmita",
+      "icon": "🥡",
+      "category": "Alimentação",
+      "frequency": "days",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "xp": 10,
+      "note": "Preparar em casa e levar pronto para o intervalo do curso, por volta das 20h15."
+    }
+  ],
+  "routines": [
+    {
+      "name": "Dia de trabalho e SENAI (segunda a sexta)",
+      "frequency": "days",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "xp": 30,
+      "items": [
+        {
+          "title": "🚗 07:20 — Sair de casa para a Cutrale"
+        },
+        {
+          "title": "🏭 08:00–12:00 — Trabalho na Cutrale"
+        },
+        {
+          "title": "🍛 12:00 — Almoçar no refeitório da Cutrale"
+        },
+        {
+          "title": "🎓 13:30–17:30 — Primeiro período no SENAI"
+        },
+        {
+          "title": "🚗 17:30 — Ir para a Habitus (dias previstos)"
+        },
+        {
+          "title": "🎓 18:45 — Início do segundo curso"
+        },
+        {
+          "title": "🥡 20:15 — Jantar com marmita de casa"
+        },
+        {
+          "title": "🏠 ~22:00 — Fim estimado do curso"
+        },
+        {
+          "title": "🚗 Até ~22:40 — Voltar para casa e deixar amiga"
+        }
+      ]
+    },
+    {
+      "name": "Segunda — Upper A (até 40 min)",
+      "frequency": "days",
+      "days": [
+        1
+      ],
+      "xp": 25,
+      "items": [
+        {
+          "title": "⏱️ Aquecimento breve + séries progressivas (0–6 min)"
+        },
+        {
+          "title": "🏋️ Supino inclinado máquina — 2×6–10"
+        },
+        {
+          "title": "🏋️ Puxada alta supinada unilateral — 2×8–12"
+        },
+        {
+          "title": "🏋️ Remada guiada aberta — 2×8–12"
+        },
+        {
+          "title": "🏋️ Elevação lateral no cabo — 2×10–15"
+        },
+        {
+          "title": "💪 Bi-set: rosca direta + tríceps barra — 2×8–12"
+        },
+        {
+          "title": "⏹️ Encerrar até 40 min; sem cardio nesta sessão"
+        }
+      ]
+    },
+    {
+      "name": "Terça — Lower A (até 40 min)",
+      "frequency": "days",
+      "days": [
+        2
+      ],
+      "xp": 25,
+      "items": [
+        {
+          "title": "⏱️ Aquecimento breve + séries progressivas (0–6 min)"
+        },
+        {
+          "title": "🦵 Hack squat — 2×6–10"
+        },
+        {
+          "title": "🦵 Stiff com barra — 2×6–10"
+        },
+        {
+          "title": "🦵 Extensora unilateral — 2×8–12"
+        },
+        {
+          "title": "🦵 Mesa flexora deitada — 2×8–12"
+        },
+        {
+          "title": "🦵 Panturrilha em pé — 2×10–15"
+        },
+        {
+          "title": "⏹️ Encerrar até 40 min; sem cardio nesta sessão"
+        }
+      ]
+    },
+    {
+      "name": "Quarta — Cardio + banho na academia",
+      "frequency": "days",
+      "days": [
+        3
+      ],
+      "xp": 20,
+      "items": [
+        {
+          "title": "🚗 17:30 — Deslocar SENAI → Habitus"
+        },
+        {
+          "title": "🚴 Cardio moderado — meta final 40 min"
+        },
+        {
+          "title": "🚿 Banho e troca na academia (janela ~10 min)"
+        },
+        {
+          "title": "🚗 Voltar ao SENAI até ~18:36"
+        },
+        {
+          "title": "🎓 Estar pronto para o curso às 18:45"
+        }
+      ]
+    },
+    {
+      "name": "Quinta — Upper B (até 40 min)",
+      "frequency": "days",
+      "days": [
+        4
+      ],
+      "xp": 25,
+      "items": [
+        {
+          "title": "⏱️ Aquecimento breve + séries progressivas (0–6 min)"
+        },
+        {
+          "title": "🏋️ Supino reto ou chest press — 2×6–10"
+        },
+        {
+          "title": "🏋️ Puxada alta pronada — 2×8–12"
+        },
+        {
+          "title": "🏋️ Remada guiada aberta — 2×8–12"
+        },
+        {
+          "title": "🏋️ Desenvolvimento máquina — 2×8–12"
+        },
+        {
+          "title": "💪 Bi-set: rosca martelo + tríceps francês — 2×8–12"
+        },
+        {
+          "title": "⏹️ Encerrar até 40 min; sem cardio nesta sessão"
+        }
+      ]
+    },
+    {
+      "name": "Sexta — Lower B (até 40 min)",
+      "frequency": "days",
+      "days": [
+        5
+      ],
+      "xp": 25,
+      "items": [
+        {
+          "title": "⏱️ Aquecimento breve + séries progressivas (0–6 min)"
+        },
+        {
+          "title": "🦵 Leg press 45° — 2×8–12"
+        },
+        {
+          "title": "🍑 Hip thrust máquina — 2×8–12"
+        },
+        {
+          "title": "🦵 Cadeira extensora — 2×10–15"
+        },
+        {
+          "title": "🦵 Mesa flexora deitada — 2×10–15"
+        },
+        {
+          "title": "🦵 Panturrilha sentada — 2×10–15"
+        },
+        {
+          "title": "⏹️ Encerrar até 40 min; sem cardio nesta sessão"
+        }
+      ]
+    },
+    {
+      "name": "Sábado — Cardio ao ar livre",
+      "frequency": "days",
+      "days": [
+        6
+      ],
+      "xp": 20,
+      "items": [
+        {
+          "title": "👟 Cardio moderado — meta final 55 min"
+        },
+        {
+          "title": "🚶 Caminhada rápida ou corrida/caminhada"
+        },
+        {
+          "title": "💬 Manter ritmo em que ainda consiga conversar"
+        },
+        {
+          "title": "📈 Aumentar duração aos poucos; não forçar corrida contínua"
+        }
+      ]
+    },
+    {
+      "name": "Domingo — Cardio ao ar livre",
+      "frequency": "days",
+      "days": [
+        0
+      ],
+      "xp": 20,
+      "items": [
+        {
+          "title": "👟 Cardio moderado — meta final 55 min"
+        },
+        {
+          "title": "🚶 Caminhada rápida ou corrida/caminhada"
+        },
+        {
+          "title": "💬 Manter ritmo em que ainda consiga conversar"
+        },
+        {
+          "title": "📈 Aumentar duração aos poucos; observar recuperação das pernas"
+        }
+      ]
+    },
+    {
+      "name": "Regras do treino express — todos os treinos",
+      "frequency": "days",
+      "days": [
+        1,
+        2,
+        4,
+        5
+      ],
+      "xp": 10,
+      "items": [
+        {
+          "title": "⏱️ Planejar 35 min e reservar 5 min de margem"
+        },
+        {
+          "title": "⏳ Compostos: descansar 90–120 s"
+        },
+        {
+          "title": "⏳ Isoladores: descansar 45–60 s"
+        },
+        {
+          "title": "🔁 Bi-set: descansar 60–75 s após o par"
+        },
+        {
+          "title": "🎯 Compostos em 1–2 RIR; isoladores 0–1 RIR na última série"
+        },
+        {
+          "title": "📈 Subir carga ao atingir o topo da faixa com boa técnica"
+        },
+        {
+          "title": "🛑 Se houver atraso, retirar o acessório menos prioritário e parar aos 40 min"
+        }
+      ]
+    },
+    {
+      "name": "Revisão semanal de dieta e progresso",
+      "frequency": "days",
+      "days": [
+        0
+      ],
+      "xp": 15,
+      "items": [
+        {
+          "title": "⚖️ Calcular média semanal do peso"
+        },
+        {
+          "title": "📏 Medir cintura nas mesmas condições"
+        },
+        {
+          "title": "🍽️ Conferir média calórica e consistência dos registros"
+        },
+        {
+          "title": "🏋️ Conferir cargas, repetições e recuperação"
+        },
+        {
+          "title": "🧠 Avaliar fome, energia, sono e bem-estar"
+        },
+        {
+          "title": "🔧 Só considerar ajuste após 2–3 semanas de tendência clara"
+        }
+      ]
+    }
+  ],
+  "prayers": [],
+  "tasks": []
+}
