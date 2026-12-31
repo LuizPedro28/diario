@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#13251f"><meta name="description" content="Controle financeiro pessoal, simples e offline.">
+<link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./styles.css"><title>Meu Dinheiro — Controle financeiro</title>
+</head>
+<body>
+<header class="top"><a class="brand" href="./"><span class="brand-icon">R$</span><span>Meu Dinheiro<small>controle financeiro</small></span></a><button id="installBtn" class="ghost" hidden>Instalar app</button></header>
+<main>
+<section class="welcome"><div><p class="eyebrow">SEU CONTROLE, SEM COMPLICAÇÃO</p><h1>Seu dinheiro,<br><em>no lugar certo.</em></h1><p class="muted">Acompanhe entradas, despesas e suas metas.</p></div><div class="month-picker"><label for="month">Mês de referência</label><input id="month" type="month"></div></section>
+<section class="summary-grid">
+<article class="summary income"><span>Entradas do mês</span><strong id="incomeTotal">R$ 0,00</strong><small id="incomeHint">Salário e outras entradas</small></article>
+<article class="summary expense"><span>Saídas do mês</span><strong id="expenseTotal">R$ 0,00</strong><small id="expenseHint">Fixas e variáveis</small></article>
+<article class="summary balance"><span>Saldo do mês</span><strong id="balanceTotal">R$ 0,00</strong><small>Entradas menos saídas</small></article>
+</section>
+<nav class="tabs" aria-label="Seções"><button class="tab active" data-tab="overview">Visão geral</button><button class="tab" data-tab="transactions">Lançamentos</button><button class="tab" data-tab="fixed">Despesas fixas</button><button class="tab" data-tab="goals">Metas</button></nav>
+<section id="overview" class="panel active">
+<div class="section-head"><div><p class="eyebrow">ACOMPANHAMENTO</p><h2>Resumo do mês</h2></div><button class="primary" id="quickExpense">+ Adicionar gasto</button></div>
+<div class="overview-grid"><article class="card"><h3>Para onde vai seu dinheiro</h3><div id="categoryBars" class="category-bars"><p class="muted">Ainda não há gastos neste mês.</p></div></article><article class="card"><h3>Orçamento planejado</h3><div id="budgetList"></div><p class="muted tiny">Os valores planejados podem ser ajustados em Despesas fixas e Metas.</p></article></div>
+<div class="card recent"><div class="section-head"><h3>Últimos lançamentos</h3><button class="text-btn" data-goto="transactions">Ver todos →</button></div><div id="recentList"></div></div>
+</section>
+<section id="transactions" class="panel">
+<div class="section-head"><div><p class="eyebrow">MOVIMENTAÇÕES</p><h2>Lançamentos</h2></div><button class="primary" id="addTransaction">+ Novo lançamento</button></div>
+<div class="filters"><select id="typeFilter"><option value="all">Todos os tipos</option><option value="expense">Despesas</option><option value="income">Entradas</option></select><select id="categoryFilter"><option value="all">Todas as categorias</option></select></div><div class="card"><div id="transactionList"></div></div>
+</section>
+<section id="fixed" class="panel">
+<div class="section-head"><div><p class="eyebrow">CONTAS RECORRENTES</p><h2>Despesas fixas</h2><p class="muted">Edite os valores previstos e marque quando pagar.</p></div><button class="primary" id="addFixed">+ Nova despesa</button></div>
+<div class="card"><div id="fixedList"></div></div><div class="card add-income"><div><h3>Entradas recorrentes</h3><p class="muted">Seu salário e a ajuda mensal para o carro.</p></div><div id="incomeList"></div><button class="secondary" id="addIncome">+ Nova entrada</button></div>
+</section>
+<section id="goals" class="panel">
+<div class="section-head"><div><p class="eyebrow">PLANOS PARA O FUTURO</p><h2>Metas e reservas</h2></div><button class="primary" id="addGoal">+ Nova meta</button></div><div id="goalsList" class="goal-grid"></div>
+</section>
+<section class="tools"><button class="secondary" id="exportBtn">Exportar backup</button><label class="secondary file-label">Importar backup<input id="importFile" type="file" accept="application/json"></label><button class="danger-link" id="resetBtn">Apagar todos os dados</button></section>
+<footer><span>Seus dados ficam salvos neste navegador.</span><span>Faça backups regularmente para não perder seus registros.</span></footer>
+</main>
+<dialog id="transactionDialog"><form id="transactionForm" method="dialog"><div class="dialog-head"><div><p class="eyebrow">MOVIMENTAÇÃO</p><h2 id="transactionTitle">Novo lançamento</h2></div><button type="button" class="close" data-close>×</button></div><input type="hidden" id="transactionId"><div class="field"><label>Tipo</label><div class="segmented"><label><input type="radio" name="txType" value="expense" checked> Despesa</label><label><input type="radio" name="txType" value="income"> Entrada</label></div></div><div class="field"><label for="txDescription">Descrição</label><input id="txDescription" required maxlength="70" placeholder="Ex.: combustível"></div><div class="field-row"><div class="field"><label for="txAmount">Valor (R$)</label><input id="txAmount" type="number" min="0.01" step="0.01" required placeholder="0,00"></div><div class="field"><label for="txDate">Data</label><input id="txDate" type="date" required></div></div><div class="field"><label for="txCategory">Categoria</label><select id="txCategory"></select></div><div class="field"><label for="txNote">Observação (opcional)</label><textarea id="txNote" rows="2" placeholder="Detalhes..."></textarea></div><div class="dialog-actions"><button type="button" class="secondary" data-close>Cancelar</button><button class="primary" type="submit">Salvar lançamento</button></div></form></dialog>
+<dialog id="fixedDialog"><form id="fixedForm" method="dialog"><div class="dialog-head"><div><p class="eyebrow">CONTA RECORRENTE</p><h2 id="fixedTitle">Nova despesa fixa</h2></div><button type="button" class="close" data-close>×</button></div><input type="hidden" id="fixedId"><div class="field"><label for="fixedName">Nome</label><input id="fixedName" required></div><div class="field-row"><div class="field"><label for="fixedAmount">Valor mensal</label><input id="fixedAmount" type="number" min="0.01" step="0.01" required></div><div class="field"><label for="fixedDue">Dia do vencimento</label><input id="fixedDue" type="number" min="1" max="31" value="10"></div></div><div class="field"><label for="fixedCategory">Categoria</label><select id="fixedCategory"></select></div><div class="dialog-actions"><button type="button" class="secondary" data-close>Cancelar</button><button class="primary" type="submit">Salvar</button></div></form></dialog>
+<dialog id="goalDialog"><form id="goalForm" method="dialog"><div class="dialog-head"><div><p class="eyebrow">OBJETIVO FINANCEIRO</p><h2 id="goalTitle">Nova meta</h2></div><button type="button" class="close" data-close>×</button></div><input type="hidden" id="goalId"><div class="field"><label for="goalName">Nome da meta</label><input id="goalName" required placeholder="Ex.: antecipar parcelas do carro"></div><div class="field-row"><div class="field"><label for="goalTarget">Valor desejado</label><input id="goalTarget" type="number" min="1" step="0.01" required></div><div class="field"><label for="goalSaved">Já guardado</label><input id="goalSaved" type="number" min="0" step="0.01" value="0"></div></div><div class="dialog-actions"><button type="button" class="secondary" data-close>Cancelar</button><button class="primary" type="submit">Salvar meta</button></div></form></dialog>
+<script src="./app.js"></script>
+</body></html>
