@@ -190,7 +190,7 @@ function syncLvtWorkouts(){
     if(data.completions.length!==before||data.lvtSynced.length!==oldSynced)changed=true;
   }
   const synced=new Set(data.lvtSynced||[]);
-  const trainingHabit=data.habits.find(h=>!h.archived&&/(treino|musculacao|academia)/.test(normKey(h.name).normalize("NFD").replace(/[\\u0300-\\u036f]/g,"")));
+  const trainingHabit=data.habits.find(h=>!h.archived&&/(treino|musculacao|academia)/.test(normKey(h.name).normalize("NFD").replace(/[\u0300-\u036f]/g,"")));
   if(trainingHabit){
     for(const log of [...logs].reverse()){
       if(!log||typeof log.date!=="string"||!Array.isArray(log.rows)||!log.rows.length)continue;
