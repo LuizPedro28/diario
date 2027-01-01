@@ -170,59 +170,59 @@ function toggleFocus(){
     focusTimer.remaining=Math.max(0,Math.ceil((focusTimer.endsAt-Date.now())/1000));
     let el=document.getElementById("focusClock");if(el)el.textContent=`${pad(Math.floor(focusTimer.remaining/60))}:${pad(focusTimer.remaining%60)}`;
     if(focusTimer.remaining<=0){clearInterval(focusInterval);focusInterval=null;focusTimer.running=false;focusTimer.endsAt=null;data.focusSessions.push({date:dateKey(),minutes:focusTimer.mode,at:new Date().toISOString()});data.xp+=10;save();toast("🎉 Sessão concluída! +10 XP");render()}
-  },250);/* ---------- INTEGRAÇÃO COM LOW VOLUME TRACKER ---------- */
-/* Os três PWAs publicados em luizpedro28.github.io compartilham a origem
-   e, portanto, conseguem trocar eventos pelo localStorage sem servidor. */
+  },250);}
+ 
+/* ---------- INTEGRAÇÃO COM LOW VOLUME TRACKER ---------- */
+/* O LV Tracker é a fonte oficial dos registros de treino.
+   O Habit OS espelha a conclusão do hábito, sem exigir marcação manual. */
 function syncLvtWorkouts(){
-  let logs=[],deleted=[];
+  let logs=[];
   try{logs=JSON.parse(localStorage.getItem("lvt_logs")||"[]");if(!Array.isArray(logs))logs=[];}catch{logs=[]}
-  try{deleted=JSON.parse(localStorage.getItem("lvt_deleted")||"[]");if(!Array.isArray(deleted))deleted=[];}catch{deleted=[]}
-  let changed=false;
-  const deletedSet=new Set(deleted.map(String));
-  if(deletedSet.size){
-    const before=data.completions.length;
-    data.completions=data.completions.filter(c=>{
-      if(c.source!=="lv-tracker"||!deletedSet.has(String(c.sourceId)))return true;
-      data.xp=Math.max(0,data.xp-(Number(c.xp)||0));return false;
-    });
-    const oldSynced=(data.lvtSynced||[]).length;
-    data.lvtSynced=(data.lvtSynced||[]).filter(k=>!deletedSet.has(String(k)));
-    if(data.completions.length!==before||data.lvtSynced.length!==oldSynced)changed=true;
-  }
-  const synced=new Set(data.lvtSynced||[]);
   const trainingHabit=data.habits.find(h=>!h.archived&&/(treino|musculacao|academia)/.test(normKey(h.name).normalize("NFD").replace(/[\u0300-\u036f]/g,"")));
+  const desired=new Map();
   if(trainingHabit){
-    for(const log of [...logs].reverse()){
+    for(const log of logs){
       if(!log||typeof log.date!=="string"||!Array.isArray(log.rows)||!log.rows.length)continue;
-      const key=String(log.uid||log.date);
-      if(synced.has(key)||deletedSet.has(key))continue;
       const when=new Date(log.date);if(Number.isNaN(when.getTime()))continue;
       const day=dateKey(when);
-      const existing=data.completions.find(c=>c.habitId===trainingHabit.id&&c.date===day);
-      if(!existing){
-        const xp=Number(trainingHabit.xp)||10;
-        data.completions.push({habitId:trainingHabit.id,date:day,xp,source:"lv-tracker",sourceId:key});
-        data.xp=(Number(data.xp)||0)+xp;
-      }
-      synced.add(key);changed=true;
+      desired.set(day,(desired.get(day)||0)+1);
     }
   }
-  if(changed){
-    data.lvtSynced=[...synced];
-    save();
-    checkAchievements();
+  let changed=false;
+  const synced=data.completions.filter(c=>c.source==="lv-tracker");
+  for(const c of synced){
+    if(!desired.has(c.date)||!trainingHabit||c.habitId!==trainingHabit.id){
+      data.xp=Math.max(0,(Number(data.xp)||0)-(Number(c.xp)||0));
+      data.completions=data.completions.filter(x=>x!==c);
+      changed=true;
+    }
   }
+  if(trainingHabit){
+    for(const day of desired.keys()){
+      let automatic=data.completions.find(c=>c.source==="lv-tracker"&&c.habitId===trainingHabit.id&&c.date===day);
+      if(automatic){
+        const xp=Number(trainingHabit.xp)||10;
+        if(Number(automatic.xp)!==xp){data.xp=Math.max(0,(Number(data.xp)||0)-(Number(automatic.xp)||0)+xp);automatic.xp=xp;changed=true;}
+        continue;
+      }
+      const manual=data.completions.some(c=>c.habitId===trainingHabit.id&&c.date===day);
+      if(!manual){
+        const xp=Number(trainingHabit.xp)||10;
+        data.completions.push({habitId:trainingHabit.id,date:day,xp,source:"lv-tracker",sourceId:"day:"+day});
+        data.xp=(Number(data.xp)||0)+xp;
+        changed=true;
+      }
+    }
+  }
+  data.lvtSynced=[...desired.keys()];
+  if(changed){save();checkAchievements();}
   return changed;
 }
-function refreshLvtIntegration(){
-  if(syncLvtWorkouts())render();
-}
+function refreshLvtIntegration(){if(syncLvtWorkouts())render();}
 syncLvtWorkouts();
-render();
 window.addEventListener("storage",e=>{if(e.key==="lvt_logs"||e.key==="lvt_deleted")refreshLvtIntegration()});
 window.addEventListener("focus",refreshLvtIntegration);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refreshLvtIntegration()});
-}
 function resetFocus(){clearInterval(focusInterval);focusInterval=null;focusTimer={remaining:focusTimer.mode*60,endsAt:null,running:false,mode:focusTimer.mode};render()}
 function diaryCard(){
   let entry=data.diary.find(x=>x.date===dateKey())||{text:"",mood:"🙂"};
