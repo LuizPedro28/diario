@@ -364,6 +364,47 @@
           "title": "🔧 Só considerar ajuste após 2–3 semanas de tendência clara"
         }
       ]
+    },
+    {
+      "name": "Deslocamentos semanais — trabalho, SENAI e Habitus",
+      "frequency": "days",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "xp": 5,
+      "items": [
+        {
+          "title": "🏠 Casa → Cutrale — 24,2 km"
+        },
+        {
+          "title": "🏭 Cutrale → SENAI — 6,2 km"
+        },
+        {
+          "title": "🎓 SENAI → Habitus — 2,0 km (nos 4 dias de academia)"
+        },
+        {
+          "title": "🏋️ Habitus → SENAI — 2,0 km (nos 4 dias de academia)"
+        },
+        {
+          "title": "🏠 SENAI → casa, passando para deixar a amiga — 28,3 km"
+        },
+        {
+          "title": "📏 Total diário: 62,7 km nos 4 dias com academia; 58,7 km no dia sem academia."
+        },
+        {
+          "title": "📅 Total semanal: 309,5 km (4 dias × 62,7 km + 1 dia × 58,7 km)."
+        },
+        {
+          "title": "🗓️ Média mensal: aproximadamente 1.340 km (4,33 semanas)."
+        },
+        {
+          "title": "⛽ Estimativa não inclui passeios, viagens ou deslocamentos extras de fim de semana."
+        }
+      ]
     }
   ],
   "prayers": [],
