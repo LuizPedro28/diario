@@ -178,7 +178,7 @@ function toggleFocus(){
 function syncLvtWorkouts(){
   let logs=[];
   try{logs=JSON.parse(localStorage.getItem("lvt_logs")||"[]");if(!Array.isArray(logs))logs=[];}catch{logs=[]}
-  const trainingHabit=data.habits.find(h=>!h.archived&&/(treino|musculacao|academia)/.test(normKey(h.name).normalize("NFD").replace(/[\u0300-\u036f]/g,"")));
+  const trainingHabit=data.habits.find(h=>!h.archived&&/(treino|musculacao|academia)/.test(String(h.name||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()));
   const desired=new Map();
   if(trainingHabit){
     for(const log of logs){
