@@ -232,17 +232,20 @@ function setMood(m){let e=data.diary.find(x=>x.date===dateKey())||{date:dateKey(
 function saveDiary(){let e=data.diary.find(x=>x.date===dateKey())||{date:dateKey(),mood:"🙂",text:""};e.text=document.getElementById("diaryText")?.value||"";let i=data.diary.findIndex(x=>x.date===e.date);if(i>=0)data.diary[i]=e;else data.diary.push(e);save();toast("Reflexão salva!")}
 
 /* ---------- PLANEJADOR SEMANAL INTELIGENTE ---------- */
-const PLAN_DEFAULTS={wake:"05:30",sleep:"00:00",collegeStart:"07:20",collegeEnd:"11:20",home:"13:30",gymStart:"14:00",gymEnd:"15:15",senaiLeave:"17:50",senaiStart:"18:45",senaiEnd:"22:00",returnHome:"23:10",gymDays:[1,2,3,5,6],collegeDays:[1,2,3,4,5],senaiDays:[1,2,3,4,5]};
-function plannerSettings(){if(!data.settings.planner)data.settings.planner=clone(PLAN_DEFAULTS);return data.settings.planner}
+const PLAN_DEFAULTS={wake:"05:30",sleep:"00:00",customBlocks:[],schema:2};
+function plannerSettings(){
+  let p=data.settings.planner;
+  if(!p||p.schema!==2){p={...PLAN_DEFAULTS,wake:p?.wake||"05:30",sleep:p?.sleep||"00:00",customBlocks:[]};data.settings.planner=p;}
+  if(!Array.isArray(p.customBlocks))p.customBlocks=[];
+  return p;
+}
 function timeMin(t){let [h,m]=(t||"0:0").split(":").map(Number);return h*60+(m||0)}
 function durationLabel(n){let h=Math.floor(n/60),m=n%60;return h?`${h}h${m?` ${m}min`:""}`:`${m}min`}
 function plannerWeekRange(){let now=new Date(),offset=(now.getDay()-(data.settings.weekStart||0)+7)%7,start=add(now,-offset);return {start:dateKey(start),end:dateKey(add(start,6))}}
 function plannerBlocks(day){
- let p=plannerSettings(),week=plannerWeekRange(),b=[],addB=(start,end,title,kind)=>{if(start&&end&&timeMin(end)>timeMin(start))b.push({start,end,title,kind})};
- if(p.collegeDays.includes(day)){addB(p.collegeStart,p.collegeEnd,"Faculdade","fixed");addB(p.collegeEnd,p.home,"Deslocamento + chegada em casa","travel")}
- if(p.gymDays.includes(day))addB(p.gymStart,p.gymEnd,"Academia","gym");
- if(p.senaiDays.includes(day)){addB(p.senaiLeave,p.senaiStart,"Deslocamento para o SENAI","travel");addB(p.senaiStart,p.senaiEnd,"SENAI","fixed");addB(p.senaiEnd,p.returnHome,"Volta para casa","travel")}
- data.events.filter(e=>!e.archived&&e.date>=week.start&&e.date<=week.end&&date(e.date).getDay()===day).forEach(e=>addB(e.time,e.endTime||"",e.title,"event"));
+ let p=plannerSettings(),week=plannerWeekRange(),b=[];
+ (p.customBlocks||[]).filter(x=>x.active!==false&&(x.days||[]).includes(day)).forEach(x=>{if(x.start)b.push({start:x.start,end:x.end||x.start,title:x.title,kind:"custom",id:x.id,reminderMinutes:Number(x.reminderMinutes)||0})});
+ data.events.filter(e=>!e.archived&&e.date>=week.start&&e.date<=week.end&&date(e.date).getDay()===day).forEach(e=>{if(e.time)b.push({start:e.time,end:e.endTime||e.time,title:e.title,kind:"event",id:e.id})});
  return b.sort((a,b)=>timeMin(a.start)-timeMin(b.start));
 }
 function plannerDay(day){
@@ -254,16 +257,58 @@ function plannerDay(day){
 }
 function plannerPage(){
  let todayN=new Date().getDay(),days=orderedDayDefs(),week=days.map(d=>({day:d,...plannerDay(d.v)})),overloaded=week.filter(x=>x.load>=85||x.conflicts.length),p=plannerSettings(),totalFree=week.reduce((n,x)=>n+x.free,0);
- return `<div class="top"><div><div class="eyebrow">CENTRAL DE COMANDO</div><div class="title">Planejar semana</div><div class="sub">Veja sua carga, espaços livres e possíveis excessos</div></div><div class="avatarBadge">🧭</div></div>
- <div class="card plannerHero"><div class="toolHead"><div><div class="eyebrow">CAPACIDADE SEMANAL ESTIMADA</div><b>${durationLabel(totalFree)} livres</b></div><span class="pill">${overloaded.length} dia(s) em atenção</span></div><p class="muted">Estimativa baseada nos horários fixos, compromissos cadastrados e tarefas pendentes.</p></div>
- ${overloaded.length?`<div class="card plannerAlert"><b>⚠️ Atenção à sobrecarga</b><p>${overloaded.map(x=>DAYS[x.day.v]).join(", ")} ${overloaded.length===1?"está":"estão"} com pouco espaço ou horários conflitantes. Reduza tarefas secundárias ou mova atividades flexíveis.</p></div>`:`<div class="card"><b>✅ Semana sem sobrecarga detectada</b><p class="muted">Ainda assim, preserve pausas e tempo de descanso.</p></div>`}
+ return `<div class="top"><div><div class="eyebrow">CENTRAL DE COMANDO</div><div class="title">Planejar semana</div><div class="sub">Monte seus próprios horários, sem compromissos antigos pré-configurados.</div></div><div class="avatarBadge">🧭</div></div>
+ <div class="card plannerHero"><div class="toolHead"><div><div class="eyebrow">CAPACIDADE SEMANAL ESTIMADA</div><b>${durationLabel(totalFree)} livres</b></div><span class="pill">${overloaded.length} dia(s) em atenção</span></div><p class="muted">O cálculo considera apenas os horários que você cadastrar aqui, compromissos e tarefas pendentes.</p></div>
+ ${overloaded.length?`<div class="card plannerAlert"><b>⚠️ Atenção à sobrecarga</b><p>${overloaded.map(x=>DAYS[x.day.v]).join(", ")} ${overloaded.length===1?"está":"estão"} com pouco espaço ou horários conflitantes.</p></div>`:`<div class="card"><b>✅ Semana sem sobrecarga detectada</b><p class="muted">Ainda assim, preserve pausas e descanso.</p></div>`}
  <div class="section"><b>Visão dos sete dias</b><span class="muted">Toque para detalhes</span></div>
  ${week.map(x=>`<button class="card plannerDay ${x.day.v===todayN?"isToday":""}" onclick="showPlannerDay(${x.day.v})"><div class="plannerDayHead"><b>${x.day.l}${x.day.v===todayN?" • Hoje":""}</b><span class="muted">${durationLabel(x.free)} livres</span></div><div class="progress"><i style="width:${Math.min(100,x.load)}%;background:${x.load>=85?"var(--danger)":"var(--ink)"}"></i></div><div class="plannerMeta"><span>${x.blocks.length} blocos</span><span>${durationLabel(x.taskMinutes)} em tarefas</span><b>${Math.round(x.load)}% ocupado</b></div></button>`).join("")}
- <div class="section"><b>Seus horários-base</b></div><div class="card"><p class="muted">Pré-configurado com sua rotina habitual. Ajuste se algum horário mudou.</p><div class="plannerSettingsGrid">
- ${[["wake","Acordar"],["sleep","Dormir"],["collegeStart","Faculdade começa"],["collegeEnd","Faculdade termina"],["home","Chegada em casa"],["gymStart","Academia começa"],["gymEnd","Academia termina"],["senaiLeave","Sair para o SENAI"],["senaiStart","SENAI começa"],["senaiEnd","SENAI termina"],["returnHome","Chegada em casa (noite)"]].map(([k,l])=>`<label class="plannerField"><span>${l}</span><input class="input" type="time" value="${esc(p[k])}" onchange="setPlannerTime('${k}',this.value)"></label>`).join("")}</div>
- ${[["collegeDays","Faculdade"],["gymDays","Academia"],["senaiDays","SENAI"]].map(([k,l])=>`<div class="formRow"><b class="label">${l.toUpperCase()} • DIAS</b><div class="days">${DAYS.map((d,i)=>`<button class="day ${(p[k]||[]).includes(i)?"sel":""}" onclick="togglePlannerDay('${k}',${i})">${d}</button>`).join("")}</div></div>`).join("")}</div>
- <div class="section"><b>Como o cálculo funciona</b></div><div class="card muted">O Habit OS soma o tempo acordado, desconta faculdade, academia, SENAI, deslocamentos, compromissos e 30 minutos por tarefa pendente. Com 85% de ocupação, o dia entra em atenção. Horários sobrepostos também são sinalizados.</div>`;
+ <div class="section"><b>Seus horários</b><button class="secondary small" onclick="openBlockForm()">＋ Adicionar</button></div>
+ <div class="card"><p class="muted">Cadastre trabalho, curso, academia, horário de sair de casa ou qualquer compromisso recorrente. Você pode renomear, mudar dias e horários ou excluir quando quiser.</p>
+ <div class="plannerSettingsGrid"><label class="plannerField"><span>ACORDAR</span><input class="input" type="time" value="${esc(p.wake)}" onchange="setPlannerTime('wake',this.value)"></label><label class="plannerField"><span>DORMIR</span><input class="input" type="time" value="${esc(p.sleep)}" onchange="setPlannerTime('sleep',this.value)"></label></div>
+ ${p.customBlocks.length?p.customBlocks.map(x=>`<div class="customScheduleRow"><div><b>${esc(x.title)}</b><div class="muted">${esc(x.start||"—")}${x.end?"–"+esc(x.end):""} • ${(x.days||[]).map(d=>DAYS[d]).join(", ")||"Sem dias"} • aviso ${Number(x.reminderMinutes)||0} min antes</div></div><button class="iconBtn" onclick="openBlockForm('${x.id}')">✎</button></div>`).join(""):`<div class="muted" style="padding:12px 0">Nenhum horário fixo cadastrado. Adicione apenas o que ainda faz parte da sua rotina.</div>`}
+ </div>
+ <div class="card"><b>🔔 Alarmes e notificações</b><p class="muted">Ative as notificações para receber avisos antes dos horários cadastrados. O aviso usa o tempo configurado em cada horário.</p><button class="secondary" onclick="enableScheduleNotifications()">Ativar notificações neste celular</button><p class="hint">No modo atual, o Habit OS verifica os alarmes enquanto o aplicativo está aberto/ativo. Para tocar com o app totalmente fechado, será necessário configurar notificações push com um serviço de backend.</p></div>
+ <div class="section"><b>Como o cálculo funciona</b></div><div class="card muted">O Habit OS soma o tempo acordado, desconta os horários personalizados, compromissos e 30 minutos por tarefa pendente. Horários sobrepostos são sinalizados.</div>`;
 }
+function openBlockForm(id){
+ let p=plannerSettings(),x=id?p.customBlocks.find(v=>v.id===id):null;
+ modal=`<div class="modal"><div class="sheet"><div class="sheetTop"><div class="title">${x?"Editar":"Novo"} horário</div><button class="close" onclick="closeForm()">Fechar</button></div>
+ <form class="form" onsubmit="saveBlock(event,'${id||""}')"><label class="label">NOME DO HORÁRIO</label><input class="input" name="title" value="${esc(x?.title||"Sair de casa")}" required placeholder="Ex.: Sair de casa para o trabalho">
+ <label class="label">HORÁRIO DO COMPROMISSO / SAÍDA</label><input class="input" type="time" name="start" value="${x?.start||"07:20"}" required>
+ <label class="label">HORÁRIO DE TÉRMINO (OPCIONAL)</label><input class="input" type="time" name="end" value="${x?.end||""}">
+ <label class="label">DIAS DA SEMANA</label><div class="days">${daysButtons(x?.days||[1,2,3,4,5])}</div>
+ <label class="label">AVISAR QUANTOS MINUTOS ANTES?</label><select class="select" name="reminderMinutes">${[0,5,10,15,20,30,45,60].map(n=>`<option value="${n}" ${Number(x?.reminderMinutes??20)===n?"selected":""}>${n===0?"Sem alarme":n+" minutos antes"}</option>`).join("")}</select>
+ <button class="primary">SALVAR HORÁRIO</button>${x?`<button type="button" class="dangerBtn" onclick="deleteBlock('${x.id}')">EXCLUIR HORÁRIO</button>`:""}</form></div></div>`;
+ render();
+}
+function saveBlock(ev,id){
+ ev.preventDefault();let f=new FormData(ev.target),p=plannerSettings(),x=id?p.customBlocks.find(v=>v.id===id):null;
+ let o={title:String(f.get("title")||"").trim(),start:f.get("start"),end:f.get("end")||"",days:readDays(ev.target),reminderMinutes:Number(f.get("reminderMinutes"))||0,active:true};
+ if(!o.days.length){toast("Escolha pelo menos um dia.");return}
+ if(x)Object.assign(x,o);else p.customBlocks.push({id:uid(),...o});
+ save();closeForm();toast("Horário salvo");
+}
+function deleteBlock(id){if(!confirm("Excluir este horário e seu alarme?"))return;let p=plannerSettings();p.customBlocks=p.customBlocks.filter(x=>x.id!==id);save();closeForm();toast("Horário excluído")}
+async function enableScheduleNotifications(){
+ if(!("Notification" in window)){toast("Este navegador não oferece notificações.");return}
+ try{let permission=await Notification.requestPermission();toast(permission==="granted"?"Notificações ativadas!":"Permissão de notificações não concedida.");}catch(e){toast("Não foi possível ativar as notificações.")}
+}
+function checkScheduleAlarms(){
+ if(!("Notification" in window)||Notification.permission!=="granted")return;
+ let now=new Date(),today=dateKey(now),p=plannerSettings(),fired=data.settings.alarmFired||(data.settings.alarmFired={});
+ p.customBlocks.filter(x=>x.active!==false&&Number(x.reminderMinutes)>0&&(x.days||[]).includes(now.getDay())).forEach(x=>{
+   let [h,m]=String(x.start||"").split(":").map(Number);if(!Number.isFinite(h)||!Number.isFinite(m))return;
+   let target=new Date(now);target.setHours(h,m,0,0);let alarmAt=target.getTime()-Number(x.reminderMinutes)*60000,key=today+":"+x.id;
+   if(now.getTime()>=alarmAt&&now.getTime()<alarmAt+60000&&!fired[key]){
+     fired[key]=true;save();
+     let title="Hora de se preparar",body=`${x.title} • ${x.reminderMinutes} min de antecedência`;
+     if(navigator.serviceWorker?.controller){navigator.serviceWorker.ready.then(reg=>reg.showNotification(title,{body,tag:key,renotify:false,icon:"./icon.svg"})).catch(()=>new Notification(title,{body}));}
+     else new Notification(title,{body});
+   }
+ });
+}
+let scheduleAlarmInterval=null;
+function startScheduleAlarms(){checkScheduleAlarms();if(scheduleAlarmInterval)clearInterval(scheduleAlarmInterval);scheduleAlarmInterval=setInterval(checkScheduleAlarms,15000)}
 function setPlannerTime(k,v){plannerSettings()[k]=v;save();render()}
 function togglePlannerDay(k,d){let a=plannerSettings()[k]||[];plannerSettings()[k]=a.includes(d)?a.filter(x=>x!==d):[...a,d].sort();save();render()}
 function showPlannerDay(day){let x=plannerDay(day),blocks=x.blocks.map(b=>`${b.start}–${b.end}  ${b.title}`).join("\\n")||"Nenhum bloco fixo",suggestions=x.load>=85?"Sugestão: escolha 1–3 prioridades, mova tarefas não urgentes e proteja o sono.":x.free<120?"Sugestão: mantenha esse dia leve e evite compromissos longos.":"Sugestão: use um bloco livre para estudo ou tarefas, mantendo pausas.";alert(`${DAYS[day]}\\n\\n${blocks}\\n\\nTempo livre estimado: ${durationLabel(x.free)}\\nTarefas pendentes: ${durationLabel(x.taskMinutes)}\\nOcupação estimada: ${Math.round(x.load)}%\\n${x.conflicts.length?"⚠️ Possível conflito de horários.\\n":""}\\n${suggestions}`)}
@@ -850,6 +895,9 @@ function downloadPDF(){
 
 /* ---------- BOOT ---------- */
 if("serviceWorker"in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("./sw.js").catch(()=>{});
+startScheduleAlarms();
+window.addEventListener('focus',checkScheduleAlarms);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkScheduleAlarms()});
 if(window.matchMedia)window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>{if(data.theme==="auto")render()});
 window.addEventListener("afterprint",()=>{let a=document.getElementById("printArea");if(a)a.innerHTML=""});
 render();
