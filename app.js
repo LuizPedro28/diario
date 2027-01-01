@@ -185,11 +185,12 @@ function syncLvtWorkouts(){
       if(c.source!=="lv-tracker"||!deletedSet.has(String(c.sourceId)))return true;
       data.xp=Math.max(0,data.xp-(Number(c.xp)||0));return false;
     });
+    const oldSynced=(data.lvtSynced||[]).length;
     data.lvtSynced=(data.lvtSynced||[]).filter(k=>!deletedSet.has(String(k)));
-    if(data.completions.length!==before)changed=true;
+    if(data.completions.length!==before||data.lvtSynced.length!==oldSynced)changed=true;
   }
   const synced=new Set(data.lvtSynced||[]);
-  const trainingHabit=data.habits.find(h=>!h.archived&&/(treino|musculacao|academia)/.test(normKey(h.name)));
+  const trainingHabit=data.habits.find(h=>!h.archived&&/(treino|musculacao|academia)/.test(normKey(h.name).normalize("NFD").replace(/[\\u0300-\\u036f]/g,"")));
   if(trainingHabit){
     for(const log of [...logs].reverse()){
       if(!log||typeof log.date!=="string"||!Array.isArray(log.rows)||!log.rows.length)continue;
