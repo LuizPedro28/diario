@@ -17,7 +17,7 @@ const ACCENT_MAP=Object.fromEntries(ACCENTS.map(a=>[a.id,a.hex]));
 const THEME_LABELS={light:"Claro",dark:"Escuro",auto:"Automático"};
 const LEVEL_TITLES=["Iniciante","Aprendiz","Consistente","Dedicado","Focado","Resiliente","Disciplinado","Mestre dos Hábitos","Lenda viva"];
 const DEFAULT_SETTINGS={name:"",avatar:"🌟",accent:"gold",dailyGoal:3,weekStart:0};
-const INITIAL={habits:[],completions:[],tasks:[],routines:[],routineSteps:[],routineDone:[],prayers:PRAYERS,prayerDone:[],events:[],xp:0,theme:"light",onboarded:false,settings:clone(DEFAULT_SETTINGS),seenAchievements:[],waterLogs:[],diary:[],focusSessions:[]};
+const INITIAL={habits:[],completions:[],tasks:[],routines:[],routineSteps:[],routineDone:[],prayers:PRAYERS,prayerDone:[],events:[],xp:0,theme:"light",onboarded:false,settings:clone(DEFAULT_SETTINGS),seenAchievements:[],waterLogs:[],diary:[],focusSessions:[],lvtSynced:[]};
 
 /* ---------- ESTADO ---------- */
 let data=load(),page="today",modal=null,selected=dateKey(),month=new Date();
@@ -39,6 +39,7 @@ function load(){
       settings:{...clone(DEFAULT_SETTINGS),...(x.settings||{})},
       seenAchievements:x.seenAchievements||[],
       waterLogs:x.waterLogs||[],diary:x.diary||[],focusSessions:x.focusSessions||[],
+      lvtSynced:Array.isArray(x.lvtSynced)?x.lvtSynced:[],
     };
   }catch{return clone(INITIAL)}
 }
@@ -169,7 +170,57 @@ function toggleFocus(){
     focusTimer.remaining=Math.max(0,Math.ceil((focusTimer.endsAt-Date.now())/1000));
     let el=document.getElementById("focusClock");if(el)el.textContent=`${pad(Math.floor(focusTimer.remaining/60))}:${pad(focusTimer.remaining%60)}`;
     if(focusTimer.remaining<=0){clearInterval(focusInterval);focusInterval=null;focusTimer.running=false;focusTimer.endsAt=null;data.focusSessions.push({date:dateKey(),minutes:focusTimer.mode,at:new Date().toISOString()});data.xp+=10;save();toast("🎉 Sessão concluída! +10 XP");render()}
-  },250);render();
+  },250);/* ---------- INTEGRAÇÃO COM LOW VOLUME TRACKER ---------- */
+/* Os três PWAs publicados em luizpedro28.github.io compartilham a origem
+   e, portanto, conseguem trocar eventos pelo localStorage sem servidor. */
+function syncLvtWorkouts(){
+  let logs=[],deleted=[];
+  try{logs=JSON.parse(localStorage.getItem("lvt_logs")||"[]");if(!Array.isArray(logs))logs=[];}catch{logs=[]}
+  try{deleted=JSON.parse(localStorage.getItem("lvt_deleted")||"[]");if(!Array.isArray(deleted))deleted=[];}catch{deleted=[]}
+  let changed=false;
+  const deletedSet=new Set(deleted.map(String));
+  if(deletedSet.size){
+    const before=data.completions.length;
+    data.completions=data.completions.filter(c=>{
+      if(c.source!=="lv-tracker"||!deletedSet.has(String(c.sourceId)))return true;
+      data.xp=Math.max(0,data.xp-(Number(c.xp)||0));return false;
+    });
+    data.lvtSynced=(data.lvtSynced||[]).filter(k=>!deletedSet.has(String(k)));
+    if(data.completions.length!==before)changed=true;
+  }
+  const synced=new Set(data.lvtSynced||[]);
+  const trainingHabit=data.habits.find(h=>!h.archived&&/(treino|musculacao|academia)/.test(normKey(h.name)));
+  if(trainingHabit){
+    for(const log of [...logs].reverse()){
+      if(!log||typeof log.date!=="string"||!Array.isArray(log.rows)||!log.rows.length)continue;
+      const key=String(log.uid||log.date);
+      if(synced.has(key)||deletedSet.has(key))continue;
+      const when=new Date(log.date);if(Number.isNaN(when.getTime()))continue;
+      const day=dateKey(when);
+      const existing=data.completions.find(c=>c.habitId===trainingHabit.id&&c.date===day);
+      if(!existing){
+        const xp=Number(trainingHabit.xp)||10;
+        data.completions.push({habitId:trainingHabit.id,date:day,xp,source:"lv-tracker",sourceId:key});
+        data.xp=(Number(data.xp)||0)+xp;
+      }
+      synced.add(key);changed=true;
+    }
+  }
+  if(changed){
+    data.lvtSynced=[...synced];
+    save();
+    checkAchievements();
+  }
+  return changed;
+}
+function refreshLvtIntegration(){
+  if(syncLvtWorkouts())render();
+}
+syncLvtWorkouts();
+render();
+window.addEventListener("storage",e=>{if(e.key==="lvt_logs"||e.key==="lvt_deleted")refreshLvtIntegration()});
+window.addEventListener("focus",refreshLvtIntegration);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refreshLvtIntegration()});
 }
 function resetFocus(){clearInterval(focusInterval);focusInterval=null;focusTimer={remaining:focusTimer.mode*60,endsAt:null,running:false,mode:focusTimer.mode};render()}
 function diaryCard(){
